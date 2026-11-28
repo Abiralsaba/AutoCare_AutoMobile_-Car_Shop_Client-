@@ -1,0 +1,6 @@
+*
+!.gitignore
+!products/
+products/*
+!products/sample-brake-disc.webp
+!products/sample-suspension-strut.webp
