@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ -x /opt/homebrew/opt/php@8.4/bin/php ]]; then
+    export PATH="/opt/homebrew/opt/php@8.4/bin:$PATH"
+fi
+if ! [[ -r .env.testing ]] || ! grep -qx 'DB_DATABASE=auto_care_test_db' .env.testing || ! grep -qx 'DB_USERNAME=auto_care_test' .env.testing; then
+    printf 'The browser tests require the dedicated .env.testing account.\n' >&2
+    exit 1
+fi
+scripts/local-db start
+php artisan config:clear
+DB_CONNECTION=mariadb DB_DATABASE=auto_care_test_db DB_USERNAME=auto_care_test DB_URL= \
+    php artisan migrate --env=testing --force --seed
+cd public
+exec env APP_ENV=testing DB_CONNECTION=mariadb DB_DATABASE=auto_care_test_db DB_USERNAME=auto_care_test DB_URL= \
+    SESSION_DRIVER=database CACHE_STORE=database PHP_CLI_SERVER_WORKERS=3 APP_URL=http://127.0.0.1:8081 \
+    php -d upload_max_filesize=4M -d post_max_size=16M -S 127.0.0.1:8081 \
+    ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php 2>>../.local/browser-server.log
