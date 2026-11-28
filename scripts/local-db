@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+xampp="${AUTOCARE_XAMPP:-/Applications/XAMPP/xamppfiles}"
+socket="$PWD/.local/mariadb.sock"
+pidfile="$PWD/.local/mariadb.pid"
+data="$PWD/.local/db"
+port="${AUTOCARE_DB_PORT:-3307}"
+client=("$xampp/bin/mysql" --no-defaults --socket="$socket" --user="$(id -un)")
+ready() { "${client[@]}" -Nse 'SELECT VERSION()' 2>/dev/null; }
+
+case "${1:-start}" in
+    start)
+        if version="$(ready)"; then
+            printf 'Auto Care MariaDB %s is already running on port %s.\n' "$version" "$port"
+            exit
+        fi
+        umask 077
+        mkdir -p "$data"
+        if [[ ! -d "$data/mysql" ]]; then
+            "$xampp/bin/mysql_install_db" --no-defaults --basedir="$xampp" --datadir="$data" \
+                --auth-root-authentication-method=socket --skip-test-db
+        fi
+        nohup "$xampp/sbin/mariadbd" --no-defaults --basedir="$xampp" --datadir="$data" \
+            --socket="$socket" --pid-file="$pidfile" --bind-address=127.0.0.1 --port="$port" \
+            --max-allowed-packet=64M >> "$PWD/.local/mariadb.log" 2>&1 < /dev/null &
+        for ((attempt=0; attempt<35; attempt++)); do
+            if version="$(ready)"; then
+                printf 'Auto Care MariaDB %s listens on 127.0.0.1:%s.\n' "$version" "$port"
+                exit
+            fi
+            sleep .2
+        done
+        printf 'MariaDB did not start. See .local/mariadb.log.\n' >&2
+        exit 1
+        ;;
+    status)
+        ready
+        ;;
+    stop)
+        "$xampp/bin/mysqladmin" --no-defaults --user="$(id -un)" --socket="$socket" shutdown
+        ;;
+    *)
+        printf 'Usage: scripts/local-db [start|status|stop]\n' >&2
+        exit 2
+        ;;
+esac
