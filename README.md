@@ -7,7 +7,7 @@ A local storefront and workshop system for Autocare Automobile Workshop in Barid
 - Versioned HTTP endpoints under `/api/v1`
 - Workshop time zone `Asia/Dhaka` and currency BDT
 
-The current local catalogue intentionally contains zero products, brands, prices, stock, vehicle or fitment records. The category and service navigation is populated. The storefront uses credited photography, and the workshop page uses labeled development illustrations. The official logo and photos of the shop and its vehicles are pending.
+The baseline seeder intentionally contains zero products, brands, prices, stock, vehicles or fitment records. The main local database currently includes two clearly labeled sample products for visual review through the opt-in `DemoCatalogSeeder`; they are not approved inventory. Category and service navigation is populated. The storefront uses credited and original development imagery, and the workshop page uses labeled development illustrations. The official logo and photos of the shop and its vehicles are pending.
 
 ## Start the local application
 
@@ -34,6 +34,12 @@ php artisan storage:link
 npm ci
 npm run build
 ./scripts/dev
+```
+
+To add the two local visual-review products after the baseline seed, run:
+
+```sh
+php artisan db:seed --class=DemoCatalogSeeder
 ```
 
 The setup script generates dedicated database credentials in ignored, owner-readable environment files. It creates service categories and parts navigation through the seeder. For a separately managed MySQL-compatible server, provision the two databases and accounts first, then configure the files manually from `.env.example`. Keep the dedicated test schema and test username in `.env.testing`.
