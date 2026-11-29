@@ -7,7 +7,7 @@ Updated 29 November 2026. Check a stage after its features and verification are 
 | 0 | Workspace, reference, runtime and database audit | Complete |
 | 1 | Laravel, React, Tailwind, MariaDB and schema | Verified with live migrations and isolated test connection |
 | 2 | Crimson design system and responsive site navigation | Verified at desktop, tablet and mobile widths |
-| 3 | Homepage, public pages and empty catalogue layouts | Verified by route smoke tests and HTTP assertions |
+| 3 | Homepage, public pages and catalogue layouts | Verified by route smoke tests and HTTP assertions |
 | 4 | Shared search, filter facets and verified vehicle fitment | Verified with isolated catalogue fixtures |
 | 5 | Workshop, booking, quotation, private attachments and admin workflows | Verified by booking, file authorization and Filament action tests |
 | 6 | Accounts, wishlist, cart, checkout, tracking and Filament | Verified by account, commerce and staff access tests |
@@ -20,7 +20,7 @@ Updated 29 November 2026. Check a stage after its features and verification are 
 - The XAMPP PHP build reports 8.2.4 and lacks intl. Use a supported separate PHP binary for Laravel 13 and Filament where installation succeeds.
 - XAMPP Apache and the configured database socket were unreachable at audit time. Try its bundled MariaDB with a workspace-only data directory and loopback port, leaving the installed data directory untouched.
 - The original Auto Care logo and business photography have yet to be supplied. Use a plain brand text label and identified illustrative development imagery.
-- Preserve an empty product, inventory, manufacturer and fitment dataset. Seed approved workshop service categories and navigation category names.
+- Preserve an empty baseline product, inventory, manufacturer and fitment dataset. Seed approved workshop service categories and navigation category names. Keep the two visual-review products in the opt-in `DemoCatalogSeeder` only.
 
 
 ## Acceptance checklist
@@ -54,7 +54,17 @@ Verification recorded in [the QA report](VERIFICATION.md).
 
 - [x] Review the homepage screenshots, shared navigation, catalogue routes, and current empty inventory state.
 - [x] Redesign the storefront header, hero, and full landing page.
-- [x] Add credited category photography, right-to-left browsing, and an expanded grid.
+- [x] Add credited category imagery and an expanded grid.
 - [x] Verify desktop, mobile, reduced motion, and all category links. Refresh screenshots and QA notes.
 
 Verification recorded in [the QA report](VERIFICATION.md).
+
+## Professional catalogue revision
+
+- [x] Keep the current shared header unchanged.
+- [x] Replace mixed category photography with eleven consistent studio packshots.
+- [x] Rebuild the category directory as an aligned six-column desktop grid and two-column mobile grid.
+- [x] Rebuild featured products with isolated image and content regions so media cannot overlap text.
+- [x] Refresh the two opt-in sample listings with professional names and matching product imagery.
+- [x] Verify image loading, responsive alignment, horizontal overflow, product-card geometry and automated checks.
+- [x] Capture refreshed desktop and mobile category and product evidence.
