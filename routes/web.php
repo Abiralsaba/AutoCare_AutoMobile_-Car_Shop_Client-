@@ -1,13 +1,14 @@
 <?php
 
-use App\Domain\FormKey;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\CommerceController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\WorkshopController;
-use Illuminate\Http\Request;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('/about', [SiteController::class, 'about'])->name('about');
@@ -18,8 +19,8 @@ foreach (['privacy' => 'privacy-policy', 'terms' => 'terms', 'returns' => 'retur
     Route::get('/'.$path, [SiteController::class, 'policy'])->name($name);
 }
 Route::get('/robots.txt', [SiteController::class, 'robots'])->name('robots');
-Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
-Route::get('/catalogue-feed.csv', [SiteController::class, 'feed'])->name('feed');
+Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->middleware('throttle:90,1')->name('sitemap');
+Route::get('/catalogue-feed.csv', [SiteController::class, 'feed'])->middleware('throttle:90,1')->name('feed');
 
 foreach (['shop', 'search', 'offers'] as $page) {
     Route::get('/'.$page, [CatalogueController::class, 'index'])->middleware('throttle:90,1')->name($page);
@@ -28,9 +29,9 @@ foreach (['cars', 'brands', 'categories'] as $page) {
     Route::get('/'.$page, [CatalogueController::class, 'taxonomy'])->name($page);
 }
 Route::get('/cars/{make}', [CatalogueController::class, 'make'])->name('car.make');
-Route::get('/cars/{make}/{model}', [CatalogueController::class, 'model'])->name('car.model');
-Route::get('/brands/{slug}', [CatalogueController::class, 'brand'])->name('brand');
-Route::get('/categories/{slug}', [CatalogueController::class, 'category'])->name('category');
+Route::get('/cars/{make}/{model}', [CatalogueController::class, 'model'])->middleware('throttle:90,1')->name('car.model');
+Route::get('/brands/{slug}', [CatalogueController::class, 'brand'])->middleware('throttle:90,1')->name('brand');
+Route::get('/categories/{slug}', [CatalogueController::class, 'category'])->middleware('throttle:90,1')->name('category');
 Route::get('/products/{slug}', [CatalogueController::class, 'product'])->name('product');
 
 Route::get('/workshop', [WorkshopController::class, 'index'])->name('workshop');
@@ -58,25 +59,25 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
     Route::get('/account', [AccountController::class, 'account'])->name('account');
-    Route::patch('/account', [AccountController::class, 'update'])->name('account.update');
+    Route::patch('/account', [AccountController::class, 'update'])->middleware('throttle:10,1,account:')->name('account.update');
     Route::get('/account/orders', [AccountController::class, 'orders'])->name('account.orders');
     Route::get('/account/orders/{reference}', [AccountController::class, 'order'])->name('account.order');
     Route::get('/account/vehicles', [AccountController::class, 'vehicles'])->name('account.vehicles');
-    Route::post('/account/vehicles', [AccountController::class, 'saveVehicle'])->name('account.vehicle.save');
+    Route::post('/account/vehicles', [AccountController::class, 'saveVehicle'])->middleware('throttle:30,1,account-write:')->name('account.vehicle.save');
     Route::delete('/account/vehicles/{id}', [AccountController::class, 'deleteVehicle'])->whereNumber('id')->name('account.vehicle.delete');
     Route::get('/account/addresses', [AccountController::class, 'addresses'])->name('account.addresses');
-    Route::post('/account/addresses', [AccountController::class, 'saveAddress'])->name('account.address.save');
-    Route::patch('/account/addresses/{id}', [AccountController::class, 'saveAddress'])->whereNumber('id')->name('account.address.update');
+    Route::post('/account/addresses', [AccountController::class, 'saveAddress'])->middleware('throttle:30,1,account-write:')->name('account.address.save');
+    Route::patch('/account/addresses/{id}', [AccountController::class, 'saveAddress'])->middleware('throttle:30,1,account-write:')->whereNumber('id')->name('account.address.update');
     Route::delete('/account/addresses/{id}', [AccountController::class, 'deleteAddress'])->whereNumber('id')->name('account.address.delete');
-    Route::post('/wishlist/{product}', [CommerceController::class, 'wish'])->whereNumber('product')->name('wishlist.add');
-    Route::delete('/wishlist/{product}', [CommerceController::class, 'unwish'])->whereNumber('product')->name('wishlist.remove');
+    Route::post('/wishlist/{product}', [CommerceController::class, 'wish'])->middleware('throttle:30,1,account-write:')->whereNumber('product')->name('wishlist.add');
+    Route::delete('/wishlist/{product}', [CommerceController::class, 'unwish'])->middleware('throttle:30,1,account-write:')->whereNumber('product')->name('wishlist.remove');
 });
 
 Route::get('/wishlist', [CommerceController::class, 'wishlist'])->name('wishlist');
 Route::get('/cart', [CommerceController::class, 'cart'])->name('cart');
-Route::post('/cart/{product}', [CommerceController::class, 'add'])->whereNumber('product')->block(10, 6)->name('cart.add');
-Route::patch('/cart/{product}', [CommerceController::class, 'update'])->whereNumber('product')->block(10, 6)->name('cart.update');
-Route::delete('/cart/{product}', [CommerceController::class, 'remove'])->whereNumber('product')->block(10, 6)->name('cart.remove');
+Route::post('/cart/{product}', [CommerceController::class, 'add'])->middleware('throttle:60,1')->whereNumber('product')->block(10, 6)->name('cart.add');
+Route::patch('/cart/{product}', [CommerceController::class, 'update'])->middleware('throttle:60,1')->whereNumber('product')->block(10, 6)->name('cart.update');
+Route::delete('/cart/{product}', [CommerceController::class, 'remove'])->middleware('throttle:60,1')->whereNumber('product')->block(10, 6)->name('cart.remove');
 Route::get('/checkout', [CommerceController::class, 'checkout'])->block(10, 6)->name('checkout');
 Route::post('/checkout', [CommerceController::class, 'place'])->middleware('throttle:8,1,checkout:')->block(10, 6)->name('checkout.place');
 Route::get('/checkout/receipt/{reference}', [CommerceController::class, 'receipt'])->name('checkout.receipt');
@@ -84,16 +85,15 @@ Route::get('/track-order', [CommerceController::class, 'track'])->name('track');
 Route::post('/track-order', [CommerceController::class, 'track'])->middleware('throttle:5,1,tracking:')->name('track.lookup');
 
 Route::prefix('api/v1')->name('api.')->middleware('throttle:90,1')->group(function () {
-    Route::get('/products', [CatalogueController::class, 'api'])->name('products');
-    Route::get('/search', [CatalogueController::class, 'api'])->name('search');
-    Route::get('/search/suggestions', [CatalogueController::class, 'suggestions'])->name('suggestions');
-    Route::get('/catalog/facets', [CatalogueController::class, 'api'])->name('facets');
-    Route::get('/vehicles/{level}', [CatalogueController::class, 'choices'])->whereIn('level', ['makes', 'models', 'generations', 'variants'])->name('vehicles');
-    Route::get('/{level}', [CatalogueController::class, 'taxonomyApi'])->whereIn('level', ['categories', 'brands'])->name('taxonomy');
-    Route::get('/forms/{purpose}', function (Request $request, string $purpose) {
-        return response()->json(['data' => ['form_key' => FormKey::issue($request, $purpose), 'csrf_token' => $request->session()->token()]])
-            ->header('Cache-Control', 'private, no-store');
-    })->whereIn('purpose', ['booking', 'quote', 'checkout'])->name('form');
+    Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function () {
+        Route::get('/products', [CatalogueController::class, 'api'])->name('products');
+        Route::get('/search', [CatalogueController::class, 'api'])->name('search');
+        Route::get('/search/suggestions', [CatalogueController::class, 'suggestions'])->name('suggestions');
+        Route::get('/catalog/facets', [CatalogueController::class, 'api'])->name('facets');
+        Route::get('/vehicles/{level}', [CatalogueController::class, 'choices'])->whereIn('level', ['makes', 'models', 'generations', 'variants'])->name('vehicles');
+        Route::get('/{level}', [CatalogueController::class, 'taxonomyApi'])->whereIn('level', ['categories', 'brands'])->name('taxonomy');
+    });
+    Route::get('/forms/{purpose}', [SiteController::class, 'formKey'])->whereIn('purpose', ['booking', 'quote', 'checkout'])->name('form');
     Route::post('/workshop/bookings', [WorkshopController::class, 'submit'])->middleware('throttle:8,1,workshop:')->name('bookings');
     Route::post('/workshop/quotations', [WorkshopController::class, 'submit'])->middleware('throttle:8,1,workshop:')->name('quotations');
     Route::get('/cart', [CommerceController::class, 'cart'])->name('cart');
