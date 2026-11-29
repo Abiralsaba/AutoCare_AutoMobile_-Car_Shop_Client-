@@ -39,9 +39,10 @@ final class StorefrontTest extends TestCase
         $this->seed();
         $this->seed(DemoCatalogSeeder::class);
 
-        $this->get('/')->assertOk()->assertSee('Selected parts')->assertSee('Sample listing')
-            ->assertSee('Brake Disc Assembly')->assertSee('Suspension Strut Set');
-        $this->get('/shop')->assertOk()->assertSee('2 parts')->assertSee('Sample listing');
+        $this->get('/')->assertOk()->assertSee('Featured parts')->assertSee('Sample listing')
+            ->assertSee('Performance Brake Disc Assembly')->assertSee('Adjustable Suspension Strut Set')
+            ->assertSee('Add to Cart')->assertSee('Buy Now');
+        $this->get('/shop')->assertOk()->assertSee('2 parts')->assertSee('Sample listing')->assertSee('Buy Now');
         $this->get('/products/sample-brake-disc-assembly')->assertOk()->assertSee('Fitment is unverified');
         $this->getJson('/api/v1/products')->assertOk()->assertJsonPath('total', 2);
     }
