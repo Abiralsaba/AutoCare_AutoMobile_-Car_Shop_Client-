@@ -8,7 +8,7 @@ Crimson replaced the gold in the pasted briefs. The storefront uses Japan Parts 
 
 The workshop routes use a dedicated black-and-red stylesheet. The landing page adds staged reveals, an illustrated vehicle breakdown with native disclosure panels, and pointer-aware motion. The home page also uses a dark workshop teaser.
 
-The refreshed storefront uses real automotive photos, a compact shared header, and a category rail with an expanded grid. The photos are editorial examples and do not represent stock. Photo sources and licenses are in `config/storefront.php` and are rendered on the public Photo Credits page.
+The refreshed storefront keeps the shared header unchanged and uses a static, all-expanded catalogue grid. Eleven original studio packshots share one light-gray product background, crop and scale system. Two clearly labeled sample products are available through the opt-in `DemoCatalogSeeder`; they are visual-review records, not approved inventory. Image provenance is in `config/storefront.php` and is rendered on the public Photo Credits page.
 
 ## Source map
 
@@ -19,12 +19,12 @@ The refreshed storefront uses real automotive photos, a compact shared header, a
 | `app/Filament` | Admin panel resources, list pages and live operational statistics |
 | `config/administration.php` | Field and navigation definitions for the related Filament resources |
 | `resources/views` | Server-rendered storefront, admin attachment links, and error states |
-| `resources/js` | React search, cascading vehicle choices, comparison, consent, category rail controls, and progressive enhancements |
+| `resources/js` | React search, cascading vehicle choices, comparison, consent, and progressive enhancements |
 | `resources/css/app.css` | Design tokens, Tailwind sources, and responsive styles |
 | `resources/css/storefront.css` | Homepage and category photography layouts |
 | `resources/css/workshop.css` | Dark workshop theme, responsive layouts and animation |
 | `database/migrations` | Portable MySQL/MariaDB schema |
-| `database/seeders` | Initial parts category structure and confirmed workshop service categories |
+| `database/seeders` | Initial navigation/services plus a separate opt-in visual-review catalogue seeder |
 | `tests` | Isolated feature and browser coverage |
 | `scripts` | Local database provisioning, application start, and browser QA |
 
