@@ -10,6 +10,7 @@
 @case('heart') <path d="M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.6 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z"/> @break
 @case('cart') <path d="M2 3h3l2.8 11.3a1 1 0 0 0 1 .7h9.8a1 1 0 0 0 1-.8L22 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/> @break
 @case('menu') <path d="M4 6h16M4 12h16M4 18h16"/> @break
+@case('check') <path d="m5 12 5 5L20 7"/> @break
 @case('close') <path d="m6 6 12 12M18 6 6 18"/> @break
 @case('chevron') <path d="m6 9 6 6 6-6"/> @break
 @case('arrow') <path d="M4 12h15m-6-6 6 6-6 6"/> @break
