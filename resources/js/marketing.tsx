@@ -8,12 +8,28 @@ type TrackingWindow = Window & { dataLayer?: unknown[]; fbq?: Pixel };
 
 let started = false;
 
+function storageGet(key: string): string | null {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+function storageSet(key: string, value: string): void {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        // Ignore storage errors when browser privacy settings block localStorage.
+    }
+}
+
 function sendTracking(ga: string | undefined, pixel: string | undefined, event: MarketingEvent | null) {
     if (started) return;
     started = true;
     const browser: TrackingWindow = window;
     const id = event?.id ? 'autocare-event:' + event.id : null;
-    const sendEvent = event && (!id || !localStorage.getItem(id));
+    const sendEvent = event && (!id || !storageGet(id));
 
     if (ga && /^G-[A-Z0-9]+$/.test(ga)) {
         const script = document.createElement('script');
@@ -46,11 +62,11 @@ function sendTracking(ga: string | undefined, pixel: string | undefined, event: 
         fb('track', 'PageView');
         if (sendEvent && event) fb('track', event.name, event.params ?? {}, event.id ? { eventID: event.id } : {});
     }
-    if (sendEvent && id) localStorage.setItem(id, '1');
+    if (sendEvent && id) storageSet(id, '1');
 }
 
 function Consent({ ga, pixel, event }: { ga?: string; pixel?: string; event: MarketingEvent | null }) {
-    const [choice, setChoice] = useState(() => localStorage.getItem('autocare-consent'));
+    const [choice, setChoice] = useState(() => storageGet('autocare-consent'));
     const [show, setShow] = useState(!choice);
     useEffect(() => {
         const button = document.querySelector('[data-consent-open]');
@@ -63,7 +79,7 @@ function Consent({ ga, pixel, event }: { ga?: string; pixel?: string; event: Mar
     }, [choice, ga, pixel, event]);
 
     function choose(next: string) {
-        localStorage.setItem('autocare-consent', next);
+        storageSet('autocare-consent', next);
         setShow(false);
         setChoice(next);
         if (started && next === 'deny') location.reload();
