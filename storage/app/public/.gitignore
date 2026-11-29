@@ -2,5 +2,5 @@
 !.gitignore
 !products/
 products/*
-!products/sample-brake-disc.webp
-!products/sample-suspension-strut.webp
+!products/sample-brake-disc-v2.webp
+!products/sample-suspension-strut-v2.webp
