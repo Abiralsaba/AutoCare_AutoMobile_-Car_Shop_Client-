@@ -18,6 +18,7 @@ final class CommerceController
     {
         $items = $this->commerce->items($request);
         $subtotal = $this->commerce->subtotal($items);
+        $request->session()->put('cart_count', (int) $items->sum('quantity'));
 
         if ($request->routeIs('api.cart') || $request->expectsJson()) {
             return $this->cartResponse($request, $items);
@@ -89,10 +90,10 @@ final class CommerceController
             'phone' => BangladeshPhone::rules(),
             'email' => ['nullable', 'email:rfc', 'max:254'],
             'address' => ['required_without:saved_address', 'nullable', 'string', 'min:8', 'max:2500'],
-            'saved_address' => ['nullable', 'integer'],
+            'saved_address' => ['nullable', 'integer', 'min:1'],
         ], ['phone.regex' => 'Enter a valid Bangladeshi mobile number.']);
 
-        if (! empty($data['saved_address'])) {
+        if (isset($data['saved_address'])) {
             $address = $request->user() ? DB::table('addresses')->where('user_id', $request->user()->id)
                 ->where('id', $data['saved_address'])->value('address') : null;
             if (! $address) {
