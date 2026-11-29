@@ -69,8 +69,8 @@ return new class extends Migration
         Schema::table('product_attribute_values', function (Blueprint $table) {
             $table->string('name', 100)->nullable(false)->change();
             $table->unique(['product_id', 'name']);
-            $table->dropConstrainedForeignId('product_attribute_id');
             $table->dropUnique('product_attribute_value_unique');
+            $table->dropConstrainedForeignId('product_attribute_id');
         });
         Schema::dropIfExists('product_attributes');
     }
