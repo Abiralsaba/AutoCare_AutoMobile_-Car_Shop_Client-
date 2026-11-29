@@ -18,25 +18,25 @@ final class DemoCatalogSeeder extends Seeder
             $brandId = DB::table('brands')->where('slug', 'auto-care-sample')->value('id');
 
             $this->product([
-                'name' => 'Brake Disc Assembly — Sample Listing',
+                'name' => 'Performance Brake Disc Assembly',
                 'slug' => 'sample-brake-disc-assembly',
                 'sku' => 'SAMPLE-BRK-001',
                 'description' => 'A local sample listing used to review the Auto Care catalogue design. Product specification, price, inventory and vehicle fitment must be confirmed before launch.',
                 'price_minor' => 420000,
                 'stock' => 6,
-                'image' => 'products/sample-brake-disc.webp',
+                'image' => 'products/sample-brake-disc-v2.webp',
                 'alt' => 'Performance brake disc assembly',
                 'category' => 'brakes',
             ], $brandId);
 
             $this->product([
-                'name' => 'Suspension Strut Set — Sample Listing',
+                'name' => 'Adjustable Suspension Strut Set',
                 'slug' => 'sample-suspension-strut-set',
                 'sku' => 'SAMPLE-SUS-001',
                 'description' => 'A local sample listing used to review the Auto Care catalogue design. Product specification, price, inventory and vehicle fitment must be confirmed before launch.',
                 'price_minor' => 680000,
                 'stock' => 8,
-                'image' => 'products/sample-suspension-strut.webp',
+                'image' => 'products/sample-suspension-strut-v2.webp',
                 'alt' => 'Suspension strut set',
                 'category' => 'suspension',
             ], $brandId);
