@@ -9,11 +9,11 @@ Verified on 29 November 2026 in the local macOS workspace.
 | Runtime | PHP 8.4.28, Laravel 13.44.1, Filament 5.12.0, Composer 2.11.3, Node 24.19.0 |
 | Frontend | React 19.3.1, Vite 8.4.0, Tailwind CSS 4.3.5, TypeScript 6.0.3 |
 | Database | XAMPP MariaDB 10.4.28 at 127.0.0.1:3307, separate application and test accounts |
-| PHPUnit | 10 tests passed, 241 assertions against isolated MariaDB fixtures |
+| PHPUnit | 11 tests passed, 253 assertions against isolated MariaDB fixtures |
 | Playwright | 16 tests passed. The two desktop-only checks were skipped in the mobile project. |
-| Production build | Passed. Base JavaScript 2.42 KB gzip, optional storefront and React 71.99 KB gzip, shared CSS 9.25 KB gzip. Motion comparison and optional marketing load on demand. |
+| Production build | Passed. Base JavaScript 2.37 KB gzip, route storefront CSS 3.16 KB gzip, and shared CSS 9.33 KB gzip. Motion comparison and optional marketing load on demand. |
 | Dependency review | Composer audit and npm audit reported zero known advisories. |
-| Application content | Zero products, brands, vehicle makes, fitments, bookings, quotations, and orders. Four services and eleven shopping categories populated. |
+| Application content | Baseline seeder remains catalogue-empty. The main local database has two opt-in, clearly labeled sample products for visual review. Four services and eleven shopping categories are populated. |
 
 The browser suite checked navigation, URL state and filters, appointment and quotation requests, registration, cash-on-delivery checkout, order history, and guest access to the staff panel. The last-stock test used multiple PHP workers and two independent browser sessions. One received HTTP 201, the other received HTTP 422, and inventory finished at zero. The responsive sweep checked 360, 390, 768, 1024, 1440 and 1920 px for overflow, JavaScript errors, failed requests and reduced motion.
 
@@ -37,7 +37,7 @@ The workshop stylesheet is 4.32 KB gzip and its motion module is 0.93 KB gzip. T
 
 ## Storefront redesign checks
 
-All eleven category cards have photographs. Their pages returned HTTP 200 from the desktop and mobile browsers, and the category directory rendered all eleven photos. Playwright covered automatic right-to-left progression, pause, manual arrow scrolling, the expanded grid and reduced motion. The homepage adds 2.61 KB gzip of route CSS and 1.33 KB gzip for the category rail. The smaller hero asset is 36.5 KB. The audit loaded the main module and the category rail, with the search suggestion module loading on interaction in the empty-catalogue state.
+All eleven category cards use original, optimized 720 px studio packshots. Their pages returned HTTP 200 from desktop and mobile browsers, and the directory rendered all eleven images in an all-expanded grid. The responsive layout uses six columns at wide desktop, four and three columns at intermediate widths, and two columns on phones. A live browser geometry check measured zero overlap between each featured product image region and its information region at 1440 px and 390 px. The same sweep found no broken images, JavaScript errors, failed requests or horizontal overflow. The smaller hero asset remains 36.5 KB.
 
 ## Screenshots
 
@@ -48,3 +48,7 @@ All eleven category cards have photographs. Their pages returned HTTP 200 from t
 - [Workshop vehicle breakdown](screenshots/workshop-breakdown.webp)
 - [All categories expanded, desktop](screenshots/categories-expanded-desktop.webp)
 - [All categories expanded, mobile](screenshots/categories-expanded-mobile.webp)
+- [Professional category grid, desktop](screenshots/categories-professional-desktop.webp)
+- [Professional category grid, mobile](screenshots/categories-professional-mobile.webp)
+- [Professional featured products, desktop](screenshots/products-professional-desktop.webp)
+- [Professional featured products, mobile](screenshots/products-professional-mobile.webp)
