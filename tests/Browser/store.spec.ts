@@ -149,10 +149,15 @@ test('register, add a test part, check out and review the order', async ({ page 
         await page.getByRole('button', { name: 'Create an Account' }).click();
         await expect(page).toHaveURL(/\/account$/);
 
+        await page.goto('/shop');
+        await page.getByRole('button', { name: 'Add Browser Test Part to cart' }).click();
+        await expect(page.getByRole('status')).toContainText('Browser Test Part added to cart.');
+        await expect(page.getByRole('link', { name: 'Cart, 1 items' })).toBeVisible();
+
         await page.goto('/products/browser-test-part');
         await page.getByRole('button', { name: 'Add to Cart' }).click();
         await expect(page.getByRole('status')).toContainText('Part added to your cart.');
-        await expect(page.getByRole('link', { name: 'Cart, 1 items' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Cart, 2 items' })).toBeVisible();
         await page.getByRole('link', { name: 'Go to Checkout' }).click();
         await page.getByLabel('Mobile number').fill('01711111111');
         await page.getByLabel('Complete delivery address').fill('Test address in Baridhara, Dhaka');
