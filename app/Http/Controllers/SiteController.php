@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domain\BangladeshPhone;
 use App\Domain\Catalogue;
 use App\Domain\Commerce;
+use App\Domain\FormKey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +18,7 @@ final class SiteController
             'categories' => DB::table('categories')->whereNull('parent_id')->orderBy('id')->get(['slug', 'name', 'icon']),
             'services' => DB::table('workshop_services')->where('active', true)->orderBy('id')->get(),
             'vehicleMakes' => DB::table('vehicle_makes')->orderBy('name')->get(['id', 'name', 'slug']),
-            'featured' => $catalogue->listings(['sort' => 'newest'])->limit(2)->get(),
+            'featured' => $catalogue->listings(['sort' => 'newest'])->limit(4)->get(),
             'structured' => [
                 '@context' => 'https://schema.org', '@type' => 'AutoRepair', 'name' => 'Autocare Automobile Workshop',
                 'alternateName' => 'Auto Care', 'slogan' => 'Complete Auto Solution', 'url' => route('home'),
@@ -120,7 +121,7 @@ final class SiteController
                         if (! $item->cover || ! $item->description) {
                             continue;
                         }
-                        $clean = fn (string $value) => preg_match('/^[=+@-]/', $value) ? "'".$value : $value;
+                        $clean = fn (string $value) => preg_match('/^[\t\r\n ]*[=+@-]/', $value) ? "'".$value : $value;
                         fputcsv($file, [
                             $clean($item->sku), $clean($item->name), $clean($item->description), $item->stock ? 'in stock' : 'out of stock',
                             $item->condition, Commerce::money($item->price_minor, false).' BDT', route('product', $item->slug),
@@ -130,6 +131,16 @@ final class SiteController
                 }, 'p.id', 'id');
             fclose($file);
         }, 'autocare-products.csv', ['Content-Type' => 'text/csv', 'X-Robots-Tag' => 'noindex']);
+    }
+
+    public function formKey(Request $request, string $purpose)
+    {
+        return response()->json([
+            'data' => [
+                'form_key' => FormKey::issue($request, $purpose),
+                'csrf_token' => $request->session()->token(),
+            ],
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public static function breadcrumb(string $name, array $parents = []): array
