@@ -46,6 +46,6 @@
             <div class="stack mt-3"><a class="text-link" href="{{ route('contact') }}">Ask about compatibility <x-store-icon name="arrow" :size="15"/></a><a class="text-link" href="{{ route('quote') }}">Ask about installation <x-store-icon name="arrow" :size="15"/></a></div>
         </aside>
     </div>
-    @if($related->isNotEmpty())<section class="subsection"><h2 class="content-heading mb-4">Related parts</h2><div class="products-grid">@foreach($related as $item)<x-product-card :product="$item"/>@endforeach</div></section>@endif
+    @if($related->isNotEmpty())<section class="subsection"><h2 class="content-heading mb-4">Related parts</h2><div class="products-grid products-grid-wide">@foreach($related as $item)<x-product-card :product="$item" :index="$loop->index"/>@endforeach</div></section>@endif
 </div>
 @endsection
