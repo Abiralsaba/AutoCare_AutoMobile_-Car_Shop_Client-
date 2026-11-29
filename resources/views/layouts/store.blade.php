@@ -56,26 +56,30 @@
     </div>
     <nav class="nav-strip" aria-label="Main navigation">
         <div class="container nav-inner">
-            <a class="nav-primary {{ request()->routeIs('shop') ? 'active' : '' }}" href="{{ route('shop') }}"><x-store-icon name="grid" :size="16"/> All Parts</a>
-            <div class="nav-disclosure">
-                <button data-disclosure aria-expanded="false" aria-controls="nav-cars">Shop by Car <x-store-icon name="chevron" :size="13"/></button>
-                <div class="nav-flyout" id="nav-cars" hidden><a href="{{ route('cars') }}">Browse vehicle makes <x-store-icon name="arrow" :size="15"/></a><a href="{{ route('home') }}#part-finder">Find parts by vehicle</a></div>
+            <div class="nav-group">
+                <a class="nav-primary {{ request()->routeIs('shop') ? 'active' : '' }}" href="{{ route('shop') }}" @if(request()->routeIs('shop')) aria-current="page" @endif><x-store-icon name="grid" :size="16"/> All Parts</a>
+                <div class="nav-disclosure">
+                    <button data-disclosure aria-expanded="false" aria-controls="nav-cars">Shop by Car <x-store-icon name="chevron" :size="13"/></button>
+                    <div class="nav-flyout" id="nav-cars" hidden><a href="{{ route('cars') }}">Browse vehicle makes <x-store-icon name="arrow" :size="15"/></a><a href="{{ route('home') }}#part-finder">Find parts by vehicle</a></div>
+                </div>
+                <div class="nav-disclosure">
+                    <button data-disclosure aria-expanded="false" aria-controls="nav-brands">Shop by Brand <x-store-icon name="chevron" :size="13"/></button>
+                    <div class="nav-flyout" id="nav-brands" hidden><a href="{{ route('brands') }}">Browse parts manufacturers <x-store-icon name="arrow" :size="15"/></a></div>
+                </div>
+                <div class="nav-disclosure">
+                    <button data-disclosure aria-expanded="false" aria-controls="nav-categories">Shop by Category <x-store-icon name="chevron" :size="13"/></button>
+                    <div class="nav-flyout" id="nav-categories" hidden><a href="{{ route('categories') }}">View all categories <x-store-icon name="arrow" :size="15"/></a><a href="{{ route('category', 'brakes') }}">Brakes</a><a href="{{ route('category', 'engine-filters') }}">Engine &amp; Filters</a></div>
+                </div>
+                <a href="{{ route('workshop') }}" @if($workshopTheme) aria-current="{{ request()->routeIs('workshop') ? 'page' : 'true' }}" @endif>Workshop</a>
+                <a href="{{ route('offers') }}">Offers</a>
             </div>
-            <div class="nav-disclosure">
-                <button data-disclosure aria-expanded="false" aria-controls="nav-brands">Shop by Brand <x-store-icon name="chevron" :size="13"/></button>
-                <div class="nav-flyout" id="nav-brands" hidden><a href="{{ route('brands') }}">Browse parts manufacturers <x-store-icon name="arrow" :size="15"/></a></div>
+            <div class="nav-utility">
+                <div class="nav-meta">
+                    <a class="nav-phone" href="tel:{{ config('autocare.phone') }}"><x-store-icon name="phone" :size="14"/> {{ config('autocare.phone') }}</a>
+                    <a href="{{ route('track') }}"><x-store-icon name="truck" :size="16"/> Track Order</a>
+                </div>
+                <a href="{{ route('booking') }}" class="nav-book"><x-store-icon name="calendar" :size="17"/> Book a Service</a>
             </div>
-            <div class="nav-disclosure">
-                <button data-disclosure aria-expanded="false" aria-controls="nav-categories">Shop by Category <x-store-icon name="chevron" :size="13"/></button>
-                <div class="nav-flyout" id="nav-categories" hidden><a href="{{ route('categories') }}">View all categories <x-store-icon name="arrow" :size="15"/></a><a href="{{ route('category', 'brakes') }}">Brakes</a><a href="{{ route('category', 'engine-filters') }}">Engine &amp; Filters</a></div>
-            </div>
-            <a href="{{ route('workshop') }}" @if($workshopTheme) aria-current="{{ request()->routeIs('workshop') ? 'page' : 'true' }}" @endif>Workshop</a>
-            <a href="{{ route('offers') }}">Offers</a>
-            <div class="nav-meta">
-                <a class="nav-phone" href="tel:{{ config('autocare.phone') }}"><x-store-icon name="phone" :size="14"/> {{ config('autocare.phone') }}</a>
-                <a href="{{ route('track') }}"><x-store-icon name="truck" :size="16"/> Track Order</a>
-            </div>
-            <a href="{{ route('booking') }}" class="nav-book"><x-store-icon name="calendar" :size="17"/> Book a Service</a>
         </div>
     </nav>
 </header>
