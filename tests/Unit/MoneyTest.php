@@ -14,5 +14,7 @@ final class MoneyTest extends TestCase
         self::assertSame('1,250.05', Commerce::money(125005));
         self::assertSame('1250.05', Commerce::money(125005, false));
         self::assertSame('99,999,999.00', Commerce::money(9999999900));
+        self::assertSame('-0.50', Commerce::money(-50));
+        self::assertSame('-1,250.05', Commerce::money(-125005));
     }
 }
