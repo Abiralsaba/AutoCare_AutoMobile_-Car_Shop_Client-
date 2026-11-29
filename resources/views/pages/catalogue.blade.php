@@ -75,7 +75,7 @@
                 @if($selected)<a class="btn btn-border" href="{{ $base }}">Clear Filters</a>@endif
             </x-empty-state>
         @else
-            <div class="products-grid">@foreach($products as $product)<x-product-card :product="$product"/>@endforeach</div>
+            <div class="products-grid">@foreach($products as $product)<x-product-card :product="$product" :index="$loop->index"/>@endforeach</div>
             <div class="pagination">{{ $products->links() }}</div>
         @endif
     </div>
