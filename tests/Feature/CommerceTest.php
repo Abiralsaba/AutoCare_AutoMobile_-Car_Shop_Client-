@@ -4,12 +4,14 @@ namespace Tests\Feature;
 
 use App\Domain\Administration;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 final class CommerceTest extends TestCase
@@ -108,5 +110,41 @@ final class CommerceTest extends TestCase
         $this->post('/reset-password', ['email' => $user->email, 'token' => $reset, 'password' => 'updated-password-456',
             'password_confirmation' => 'updated-password-456'])->assertRedirect('/login');
         $this->post('/login', ['email' => $user->email, 'password' => 'updated-password-456'])->assertRedirect('/account');
+    }
+
+    public function test_checkout_rejects_zero_saved_address_and_guards_collected_payment_cancellation(): void
+    {
+        $part = DB::table('products')->insertGetId(['name' => 'Fixture Part', 'sku' => 'FIX-GUARD', 'slug' => 'fixture-guard',
+            'price_minor' => 25000, 'stock' => 2, 'published_at' => now()->subSecond()]);
+        $this->postJson('/api/v1/cart/'.$part, ['quantity' => 1])->assertOk();
+        $token = $this->getJson('/api/v1/forms/checkout')->json('data.form_key');
+        $quote = $this->getJson('/api/v1/cart')->json('data.quote_key');
+
+        $this->postJson('/api/v1/checkout', [
+            'form_key' => $token, 'quote_key' => $quote, 'name' => 'Fixture Buyer',
+            'phone' => '01711111111', 'saved_address' => 0,
+        ])->assertUnprocessable()->assertJsonValidationErrors('saved_address');
+
+        $ref = $this->postJson('/api/v1/checkout', [
+            'form_key' => $token, 'quote_key' => $quote, 'name' => 'Fixture Buyer',
+            'phone' => '01711111111', 'address' => 'Fixture street, Dhaka',
+        ])->assertCreated()->json('data.reference');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+        $order = Order::query()->where('reference', $ref)->firstOrFail();
+        $payment = Payment::query()->where('order_id', $order->id)->firstOrFail();
+
+        app(Administration::class)->edit($payment, ['status' => 'collected']);
+        try {
+            app(Administration::class)->edit($order, ['status' => 'cancelled']);
+            $this->fail('Cancelling an order with a collected payment should be blocked.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
+        app(Administration::class)->edit($payment, ['status' => 'refunded']);
+        app(Administration::class)->edit($order, ['status' => 'cancelled']);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'cancelled']);
     }
 }
