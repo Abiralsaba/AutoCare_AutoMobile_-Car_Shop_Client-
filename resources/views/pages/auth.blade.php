@@ -9,7 +9,7 @@
         <x-input name="email" label="Email address" type="email" required maxlength="254" autocomplete="email" :value="$type === 'password.reset' ? request('email') : null"/>
         @if($type !== 'forgot-password')
             @php $creating = $type !== 'login'; @endphp
-            <x-input name="password" label="Password" type="password" required maxlength="128" :autocomplete="$creating ? 'new-password' : 'current-password'" :hint="$creating ? 'Use at least 12 characters.' : null"/>
+            <x-input name="password" label="Password" type="password" required :minlength="$creating ? 12 : null" maxlength="128" :autocomplete="$creating ? 'new-password' : 'current-password'" :hint="$creating ? 'Use at least 12 characters.' : null"/>
             @if($creating)<x-input name="password_confirmation" label="Confirm password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"/>
             @else<label class="checkbox"><input type="checkbox" name="remember" value="1"> Keep me signed in</label>@endif
         @endif
