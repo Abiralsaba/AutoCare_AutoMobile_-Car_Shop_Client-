@@ -40,7 +40,11 @@ final class Administration
             if (is_array($categories)) {
                 $this->syncCategories($model, $categories);
             }
-            $this->audit('create', $model, array_keys(Arr::except($data, 'password')));
+            $fields = array_keys(Arr::except($data, 'password'));
+            if ($categories !== null) {
+                $fields[] = 'categories';
+            }
+            $this->audit('create', $model, $fields);
             $this->refreshPublicSettings($model);
 
             return $model;
@@ -106,7 +110,8 @@ final class Administration
         }
         if ($model->getTable() === 'site_settings' && ! empty($data['value'])) {
             $value = trim($data['value']);
-            $valid = match ($data['key']) {
+            $settingKey = $data['key'] ?? $model->getAttribute('key');
+            $valid = match ($settingKey) {
                 'phone', 'secondary_phone' => preg_match('/^01[3-9][0-9]{8}$/D', $value),
                 'workshop_email' => filter_var($value, FILTER_VALIDATE_EMAIL),
                 'analytics' => preg_match('/^G-[A-Z0-9]+$/D', $value),
@@ -117,14 +122,22 @@ final class Administration
                 $this->fail('value', 'Enter a valid value for this setting.');
             }
         }
-        if ($model->getTable() === 'vehicle_generations' && ! empty($data['year_to']) && $data['year_to'] < $data['year_from']) {
+        $yearFrom = $data['year_from'] ?? $model->getAttribute('year_from');
+        if ($model->getTable() === 'vehicle_generations' && ! empty($data['year_to']) && $yearFrom !== null && $data['year_to'] < $yearFrom) {
             $this->fail('year_to', 'End year must be on or after the start year.');
         }
         foreach ([
             'vehicle_models' => ['vehicle_make_id', 'slug'], 'product_fitments' => ['product_id', 'vehicle_variant_id'],
             'product_part_numbers' => ['product_id', 'number', 'type'], 'product_attribute_values' => ['product_id', 'product_attribute_id'],
         ] as $table => $key) {
-            if ($model->getTable() === $table && DB::table($table)->where(Arr::only($data, $key))->where('id', '<>', $id)->exists()) {
+            if ($model->getTable() !== $table) {
+                continue;
+            }
+            $lookup = [];
+            foreach ($key as $column) {
+                $lookup[$column] = array_key_exists($column, $data) ? $data[$column] : $model->getAttribute($column);
+            }
+            if (DB::table($table)->where($lookup)->where('id', '<>', $id)->exists()) {
                 $this->fail($key[1], 'This combination is already in use.');
             }
         }
@@ -139,7 +152,13 @@ final class Administration
         if (! in_array($next, self::TRANSITIONS[$table][$record->status] ?? [], true)) {
             $this->fail('status', 'This status change is no longer available. Refresh the page.');
         }
+        if ($table === 'payments' && $next === 'collected' && DB::table('orders')->where('id', $record->order_id)->where('status', 'cancelled')->exists()) {
+            $this->fail('status', 'A cancelled order cannot have its payment marked collected.');
+        }
         if ($table === 'orders' && $next === 'cancelled') {
+            if (DB::table('payments')->where('order_id', $record->id)->where('status', 'collected')->lockForUpdate()->exists()) {
+                $this->fail('status', 'Refund the collected payment before cancelling this order.');
+            }
             $items = DB::table('order_items')->where('order_id', $record->id)->whereNotNull('product_id')->orderBy('product_id')->get();
             foreach ($items as $item) {
                 DB::table('products')->where('id', $item->product_id)->increment('stock', $item->quantity);
