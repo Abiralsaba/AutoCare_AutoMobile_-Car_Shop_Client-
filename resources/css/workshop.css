@@ -10,12 +10,20 @@
 }
 
 .workshop-theme .skip-link { color: #171619; }
-.workshop-theme .site-header, .workshop-theme .nav-strip { background: #0d0c0e; }
-.workshop-theme .nav-strip { border-color: #252327; }
-.workshop-theme .nav-inner .nav-primary { background: #211317; color: #ff7081; }
-.workshop-theme .nav-inner :is(a, button):hover, .workshop-theme .nav-inner button[aria-expanded=true] { color: #ff7285; }
-.workshop-theme .nav-inner .nav-book:hover { color: white; }
-.workshop-theme .nav-inner>a[aria-current] {
+.workshop-theme .site-header { background: #0d0c0e; }
+.workshop-theme .nav-strip {
+    background-color: #0b0a0d;
+    background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .01) 40%, rgba(0, 0, 0, .35) 100%),
+        repeating-linear-gradient(-52deg, #c11128 0 20px, #0d0c10 20px 40px);
+    border-color: #2b2328;
+}
+.workshop-theme .nav-group,
+.workshop-theme .nav-utility { background: rgba(11, 10, 14, .93); border-color: rgba(255, 255, 255, .12); }
+.workshop-theme .nav-group .nav-primary { background: rgba(211, 20, 44, .24); border-color: rgba(255, 72, 95, .45); color: #fff; }
+.workshop-theme .nav-group :is(a, button):hover, .workshop-theme .nav-group button[aria-expanded=true] { color: #ff7285; }
+.workshop-theme .nav-utility .nav-book:hover { color: white; }
+.workshop-theme .nav-group>a[aria-current] {
     color: #ff6a7d;
     box-shadow: inset 0 -2px var(--garage-red);
 }
