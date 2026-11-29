@@ -24,22 +24,12 @@ Desktop uses disclosure navigation with keyboard focus, Escape and outside-click
 
 The original business logo and authentic facility photography are pending. The header and footer accept the same untouched logo through `AUTOCARE_LOGO`. They currently render the business name as text.
 
-Both development photos were created with the built-in imagegen tool. The workshop photo has an on-page illustrative caption. Neither image depicts a verified Auto Care vehicle, project or facility.
+The homepage hero and homepage workshop teaser use licensed development photography recorded in `config/storefront.php`. The workshop teaser has an on-page illustrative caption. Neither image depicts a verified Auto Care vehicle, project or facility.
 
 | Asset | File | Generation prompt summary |
 | --- | --- | --- |
-| Homepage photo | `public/images/autocare-hero.webp`, `autocare-hero-mobile.webp` | Cinematic unbranded gunmetal Japanese-style coupe to the right in a dark service bay, white headlamps and crimson shop-light strips, with dark space for HTML copy. |
-| Workshop photo | `public/images/autocare-workshop.webp` | Photorealistic dark gray car on a lift in a graphite workshop with crimson posts and white overhead lights. |
-
-### Image generation prompts
-
-**Homepage**
-
-> Create one landscape cinematic automotive advertising photograph for an original Dhaka automotive parts and workshop website, widescreen 3:2. At night inside a refined dark concrete service bay, show an unbranded gunmetal Japanese-style performance coupe front three-quarter, camera low, front facing slightly to viewer's left; put the whole car primarily on the RIGHT 65% of frame, car body spanning x=38% to x=97%, with cold white headlight signatures and sharp brushed reflections, a pair of crimson rectangular shop light strips behind it and dark graphite walls. Leave the LEFTMOST 33% extremely dark, uncluttered for real HTML heading overlay. Realistic lens, crisp upscale editorial photo, clean environment, dark charcoal/red/white palette, restrained red rim lighting with no yellow, no text, no logos, no human, no fake lettering. Use a broad horizontal framing with headlamps around 57% height.
-
-**Workshop**
-
-> Landscape 3:2 photographic editorial image for a premium automotive repair workshop website. Low angle side view of the front three-quarter of a dark gray performance car safely raised a little on a two-post workshop lift in a clean dark charcoal car repair bay. Crimson red lift posts, soft white rectangular overhead shop luminaires, authentic shop tools in soft background, restrained dark contrast. Car centered and clearly recognizable. No mechanics, no letters, badges, watermark or logos, no yellow. This is illustrative, not an image of a named company facility.
+| Homepage photo | `public/images/storefront/hero.webp`, `public/images/storefront/hero-small.webp` | Licensed dark automotive photograph with responsive WebP derivative. |
+| Workshop teaser | `public/images/storefront/workshop.webp` | Licensed mechanic photograph, labeled as illustrative on the page. |
 
 ## Black and red workshop refresh
 
@@ -61,6 +51,12 @@ The built-in imagegen tool produced these additional development illustrations. 
 
 ## Storefront visual refresh
 
-The shop uses a compact charcoal header, a warm paper hero with editorial automotive photography, and crimson actions. The homepage uses photographic category cards and a dark workshop feature. A subtle hero entrance, section reveals and image zooms give the page motion.
+The shop keeps the current compact shared header, a dark photographic hero and crimson actions. The category directory is deliberately calmer: centered typography, a short crimson rule, equal rounded cards and original studio packshots on one light-gray background system. Wide screens show six cards per row; the final five are centered. Intermediate and phone layouts reduce cleanly to four, three and two columns. Hover motion is limited to a short lift and small image scale, and reduced-motion settings disable transitions.
 
-The category rail moves right to left while visible. It pauses while visitors interact with the cards. Arrow buttons work independently of autoplay, and the expanded grid displays all eleven current categories. Reduced-motion settings disable autoplay and entrance animations. Category thumbnails are illustrative, with individual file credits and licensing at [Photo Credits](http://127.0.0.1:8080/photo-credits) and in [the asset configuration](../config/storefront.php).
+The featured product cards use a strict vertical structure: fixed media region, separate information region, aligned price and stock metadata, and no positioned content crossing the boundary. The two opt-in demo products use the same packshot family and remain explicitly labeled as samples.
+
+### Catalogue packshot generation
+
+The built-in image-generation tool created eleven original square product mockups in product-mockup mode. The supplied category-card reference set the art direction; the broken product-card screenshot was used only to identify layout defects. The shared prompt required a centered isolated automotive part, a soft white-to-light-gray studio gradient, a restrained contact shadow, realistic materials, consistent scale, no brand marks, no text, no watermark and no interface elements. Subject prompts covered filters, brake disc and caliper, suspension, lighting, wheels, fluids, steering, transmission, interior accessories, exterior accessories and car care. Source PNGs remain in the local generated-image library; optimized 720 px WebP derivatives are stored in `public/images/categories-v2/`.
+
+Image provenance is listed at [Photo Credits](http://127.0.0.1:8080/photo-credits) and in [the asset configuration](../config/storefront.php).
