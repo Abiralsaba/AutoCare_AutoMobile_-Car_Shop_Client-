@@ -12,7 +12,7 @@ final class StoreSettings
     public static function publicValues(): array
     {
         return self::cache()->remember(self::key(), now()->addMinutes(5), fn () => DB::table('site_settings')
-            ->whereIn('key', self::KEYS)->whereNotNull('value')->pluck('value', 'key')->all());
+            ->whereIn('key', self::KEYS)->whereNotNull('value')->where('value', '<>', '')->pluck('value', 'key')->all());
     }
 
     public static function invalidate(): void
