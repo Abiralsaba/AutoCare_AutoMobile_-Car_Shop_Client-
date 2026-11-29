@@ -14,10 +14,12 @@ final class Commerce
 
     public static function money(int $minor, bool $group = true): string
     {
-        $major = (string) intdiv($minor, 100);
+        $sign = $minor < 0 ? '-' : '';
+        $absolute = abs($minor);
+        $major = (string) intdiv($absolute, 100);
         $major = $group ? preg_replace('/\B(?=(\d{3})+(?!\d))/', ',', $major) : $major;
 
-        return $major.'.'.str_pad((string) ($minor % 100), 2, '0', STR_PAD_LEFT);
+        return $sign.$major.'.'.str_pad((string) ($absolute % 100), 2, '0', STR_PAD_LEFT);
     }
 
     public static function productEvent(string $name, object $product, int $quantity = 1): array
@@ -98,6 +100,11 @@ final class Commerce
 
     public function mergeGuest(Request $request): void
     {
+        if (! $request->user()) {
+            $this->refreshCount($request);
+
+            return;
+        }
         $token = $request->session()->get('guest_cart');
         if (! $token) {
             $this->refreshCount($request);
@@ -108,6 +115,9 @@ final class Commerce
         $guest = DB::table('carts')->where('guest_key', hash('sha256', $token))->value('id');
         if ($guest) {
             $customer = $this->cartId($request, true);
+            if ($guest === $customer) {
+                return;
+            }
             DB::transaction(function () use ($guest, $customer) {
                 $ids = [$guest, $customer];
                 sort($ids);
@@ -193,11 +203,11 @@ final class Commerce
             $shipping = $this->shipping();
             $reference = 'AC-O-'.Str::upper(Str::random(20));
             $now = now();
-            $orderId = DB::table('orders')->insertGetId($customer + [
+            $orderId = DB::table('orders')->insertGetId([
                 'user_id' => $request->user()?->getAuthIdentifier(), 'reference' => $reference,
                 'checkout_key' => $key, 'subtotal_minor' => $subtotal, 'shipping_minor' => $shipping,
                 'total_minor' => $subtotal + $shipping, 'created_at' => $now, 'updated_at' => $now,
-            ]);
+            ] + $customer);
 
             foreach ($items as $item) {
                 DB::table('order_items')->insert([
