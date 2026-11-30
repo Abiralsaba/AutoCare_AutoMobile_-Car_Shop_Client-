@@ -4,7 +4,10 @@ cd "$(dirname "$0")/.."
 if [[ -x /opt/homebrew/opt/php@8.4/bin/php ]]; then
     export PATH="/opt/homebrew/opt/php@8.4/bin:$PATH"
 fi
-scripts/local-db start
+db_port="$(grep -E '^DB_PORT=' .env 2>/dev/null | tail -n1 | cut -d= -f2 || echo 3307)"
+if [[ "$db_port" == "3307" ]]; then
+    scripts/local-db start
+fi
 if [[ ! -f public/build/manifest.json ]]; then
     npm run build
 fi
