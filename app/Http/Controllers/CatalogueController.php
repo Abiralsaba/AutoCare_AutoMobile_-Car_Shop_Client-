@@ -54,6 +54,10 @@ final class CatalogueController
             'parents' => ['Vehicles' => route('cars')],
             'links' => $models->map(fn ($model) => ['name' => $model->name, 'url' => route('car.model', [$make, $model->slug]), 'icon' => 'car']),
             'browseLink' => route('shop', ['make' => $make]),
+            'structured' => ['@context' => 'https://schema.org', '@graph' => [
+                ['@type' => 'CollectionPage', 'name' => $vehicle->name.' Parts', 'url' => url()->current()],
+                SiteController::breadcrumb($vehicle->name, ['Vehicles' => route('cars')]),
+            ]],
         ]);
     }
 
@@ -81,7 +85,12 @@ final class CatalogueController
             ->orderBy('name')->paginate(48)->withQueryString();
 
         return view('pages.taxonomy', [
-            'title' => $title, 'description' => $description, 'search' => $search, 'items' => $items,
+            'title' => $title, 'description' => $description, 'search' => $search, 'items' => $items, 'paginator' => $items,
+            'noindex' => $request->query() !== [],
+            'structured' => ['@context' => 'https://schema.org', '@graph' => [
+                ['@type' => 'CollectionPage', 'name' => $title, 'description' => $description, 'url' => url()->current()],
+                SiteController::breadcrumb($title),
+            ]],
             'links' => $items->getCollection()->map(fn ($item) => ['name' => $item->name, 'slug' => $item->slug, 'url' => route($route, $item->slug), 'icon' => $item->icon ?? $icon]),
         ]);
     }
@@ -97,14 +106,30 @@ final class CatalogueController
         $category = DB::table('product_categories as pc')->join('categories as c', 'c.id', '=', 'pc.category_id')
             ->where('pc.product_id', $product->id)->first(['c.name', 'c.slug']);
         $parents = ['Shop Parts' => route('shop')] + ($category ? [$category->name => route('category', $category->slug)] : []);
-        $related = $category ? $this->catalogue->listings(['category' => [$category->slug]])->where('p.id', '<>', $product->id)->limit(3)->get() : collect();
+        $related = $category ? $this->catalogue->listings(['category' => [$category->slug]])->where('p.id', '<>', $product->id)->limit(4)->get() : collect();
+        $numbers = DB::table('product_part_numbers')->where('product_id', $product->id)->get();
+        $conditionUrl = match ($product->condition) {
+            'reconditioned' => 'https://schema.org/RefurbishedCondition',
+            'used' => 'https://schema.org/UsedCondition',
+            default => 'https://schema.org/NewCondition',
+        };
         $structured = [
-            '@context' => 'https://schema.org', '@type' => 'Product', 'name' => $product->name, 'sku' => $product->sku,
-            'offers' => ['@type' => 'Offer', 'priceCurrency' => 'BDT', 'price' => Commerce::money($product->price_minor, false),
-                'availability' => 'https://schema.org/'.($product->stock > 0 ? 'InStock' : 'OutOfStock'), 'url' => route('product', $slug)],
+            '@type' => 'Product', 'name' => $product->name, 'sku' => $product->sku,
+            'offers' => [
+                '@type' => 'Offer', 'priceCurrency' => 'BDT', 'price' => Commerce::money($product->price_minor, false),
+                'itemCondition' => $conditionUrl,
+                'availability' => 'https://schema.org/'.($product->stock > 0 ? 'InStock' : 'OutOfStock'),
+                'url' => route('product', $slug),
+            ],
         ];
         if ($product->description) {
             $structured['description'] = $product->description;
+        }
+        if ($category) {
+            $structured['category'] = $category->name;
+        }
+        if ($mpn = $numbers->first()?->number) {
+            $structured['mpn'] = $mpn;
         }
         if ($product->brand) {
             $structured['brand'] = ['@type' => 'Brand', 'name' => $product->brand];
@@ -112,11 +137,16 @@ final class CatalogueController
         if ($images->isNotEmpty()) {
             $structured['image'] = $images->map(fn ($image) => url(Storage::url($image->path)))->all();
         }
+        $primaryImage = $images->first();
 
         return view('pages.product', [
-            'title' => $product->name, 'description' => $product->description, 'ogType' => 'product',
+            'title' => $product->name,
+            'description' => $product->description ?: ($product->name.' — '.($product->brand ? $product->brand.' ' : '').'automotive part at Auto Care, Dhaka.'),
+            'ogType' => 'product',
+            'ogImage' => $primaryImage ? url(Storage::url($primaryImage->path)) : null,
+            'ogImageAlt' => $primaryImage->alt ?? $product->name,
             'product' => $product, 'images' => $images, 'parents' => $parents, 'related' => $related,
-            'numbers' => DB::table('product_part_numbers')->where('product_id', $product->id)->get(),
+            'numbers' => $numbers,
             'attributes' => DB::table('product_attribute_values as av')->join('product_attributes as a', 'a.id', '=', 'av.product_attribute_id')
                 ->where('av.product_id', $product->id)->orderBy('a.name')->get(['a.name', 'av.value']),
             'fitmentStatus' => $this->catalogue->fitmentStatus($product, $variant === null ? null : (int) $variant),
@@ -205,7 +235,7 @@ final class CatalogueController
 
         return response()->view('pages.catalogue', [
             'title' => $title, 'description' => $description, 'parents' => $parents, 'filters' => $filters,
-            'selected' => $selected, 'validationErrors' => $errors, 'fixed' => $fixed, 'products' => $products,
+            'selected' => $selected, 'validationErrors' => $errors, 'fixed' => $fixed, 'products' => $products, 'paginator' => $products,
             'facets' => $facets, 'base' => $base, 'children' => $children, 'sorts' => $this->catalogue->sorts(), 'vehicleChoices' => $this->vehicleChoices($filters),
             'structured' => ['@context' => 'https://schema.org'] + SiteController::breadcrumb($title, $parents), 'noindex' => $request->routeIs('search') || $request->query() !== [],
             'marketingEvent' => empty($filters['q']) ? null : ['name' => 'Search', 'params' => ['result_count' => $products->total()]],
