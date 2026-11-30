@@ -8,7 +8,10 @@ if ! [[ -r .env.testing ]] || ! grep -qx 'DB_DATABASE=auto_care_test_db' .env.te
     printf 'The browser tests require the dedicated .env.testing account.\n' >&2
     exit 1
 fi
-scripts/local-db start
+db_port="$(grep -E '^DB_PORT=' .env.testing 2>/dev/null | tail -n1 | cut -d= -f2 || echo 3307)"
+if [[ "$db_port" == "3307" ]]; then
+    scripts/local-db start
+fi
 php artisan config:clear
 DB_CONNECTION=mariadb DB_DATABASE=auto_care_test_db DB_USERNAME=auto_care_test DB_URL= \
     php artisan migrate --env=testing --force --seed
