@@ -20,6 +20,29 @@ final class WorkshopController
         return view('pages.workshop', [
             'title' => 'Auto Care Workshop', 'description' => 'Vehicle repair, customization, detailing and car wash in Baridhara, Dhaka.',
             'services' => $this->services()->get(),
+            'structured' => [
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    [
+                        '@type' => 'AutoRepair',
+                        'name' => 'Auto Care Workshop',
+                        'url' => route('workshop'),
+                        'image' => asset('images/workshop-hero.webp'),
+                        'telephone' => '+88'.config('autocare.phone'),
+                        'hasMap' => config('autocare.map_url'),
+                        'geo' => ['@type' => 'GeoCoordinates', 'latitude' => config('autocare.map_lat'), 'longitude' => config('autocare.map_lng')],
+                        'address' => ['@type' => 'PostalAddress', 'streetAddress' => config('autocare.address'), 'addressLocality' => 'Dhaka', 'addressCountry' => 'BD'],
+                    ],
+                    [
+                        '@type' => 'FAQPage',
+                        'mainEntity' => [
+                            ['@type' => 'Question', 'name' => 'Is my requested time confirmed?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Your booking reference confirms we received the request. The workshop will contact you about availability.']],
+                            ['@type' => 'Question', 'name' => 'How do I ask about a customization?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Include your vehicle details, the work you have in mind and optional photos in the quote form.']],
+                        ],
+                    ],
+                    SiteController::breadcrumb('Workshop'),
+                ],
+            ],
         ]);
     }
 
@@ -28,6 +51,7 @@ final class WorkshopController
         return view('pages.services', [
             'title' => 'Workshop Services', 'description' => 'Explore repair, customization, detailing and car wash services.',
             'services' => $this->services()->get(),
+            'structured' => ['@context' => 'https://schema.org'] + SiteController::breadcrumb('Services', ['Workshop' => route('workshop')]),
         ]);
     }
 
@@ -35,12 +59,27 @@ final class WorkshopController
     {
         $service = $this->services()->where('slug', $slug)->first();
         abort_unless($service, 404);
+        $parents = ['Workshop' => route('workshop'), 'Services' => route('services')];
 
         return view('pages.info', [
             'title' => $service->name, 'description' => $service->description,
             'heading' => 'Request '.$service->name, 'body' => 'Enter your vehicle details and preferred date. The workshop will review your request and contact you about availability.',
             'link' => route('booking', ['service' => $service->slug]), 'linkLabel' => 'Request an Appointment',
-            'parents' => ['Workshop' => route('workshop'), 'Services' => route('services')],
+            'parents' => $parents,
+            'structured' => [
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    [
+                        '@type' => 'Service',
+                        'name' => $service->name,
+                        'description' => $service->description,
+                        'serviceType' => $service->name,
+                        'areaServed' => ['@type' => 'City', 'name' => 'Dhaka'],
+                        'provider' => ['@type' => 'AutoRepair', 'name' => 'Autocare Automobile Workshop', 'url' => route('workshop')],
+                    ],
+                    SiteController::breadcrumb($service->name, $parents),
+                ],
+            ],
         ]);
     }
 
@@ -58,15 +97,18 @@ final class WorkshopController
         ]);
     }
 
-    public function projects()
+    public function projects(Request $request)
     {
         $projects = DB::table('workshop_projects')->whereNotNull('published_at')->where('published_at', '<=', now())
             ->orderByDesc('published_at')->paginate(12);
         $images = DB::table('project_images')->whereIn('workshop_project_id', $projects->pluck('id'))->orderBy('position')->get()->groupBy('workshop_project_id');
+        $parents = ['Workshop' => route('workshop')];
 
         return view('pages.projects', [
             'title' => 'Workshop Projects', 'description' => 'Explore completed Auto Care workshop projects as they are published.',
-            'projects' => $projects, 'images' => $images, 'parents' => ['Workshop' => route('workshop')],
+            'projects' => $projects, 'paginator' => $projects, 'images' => $images, 'parents' => $parents,
+            'noindex' => $request->query() !== [],
+            'structured' => ['@context' => 'https://schema.org'] + SiteController::breadcrumb('Workshop Projects', $parents),
         ]);
     }
 
