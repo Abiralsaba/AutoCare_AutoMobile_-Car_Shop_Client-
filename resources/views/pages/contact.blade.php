@@ -13,6 +13,19 @@
         <x-input name="message" label="How can we help?" type="textarea" required minlength="5" maxlength="3000"/>
         <button type="submit" class="btn btn-primary">Send Enquiry <x-store-icon name="arrow" :size="17"/></button>
     </form>
-    <x-contact-card/>
+    <div class="stack">
+        <x-contact-card/>
+        <div class="panel map-panel">
+            <div class="map-embed">
+                <iframe
+                    src="{{ config('autocare.map_embed_url') }}"
+                    title="Autocare Automobile Workshop on Google Maps"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen></iframe>
+            </div>
+            <a class="btn btn-dark mt-3" href="{{ config('autocare.map_url') }}" target="_blank" rel="noopener noreferrer">Open in Google Maps <x-store-icon name="up-right" :size="15"/></a>
+        </div>
+    </div>
 </div>
 @endsection
