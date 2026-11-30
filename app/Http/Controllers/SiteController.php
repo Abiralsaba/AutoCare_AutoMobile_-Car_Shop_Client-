@@ -7,6 +7,7 @@ use App\Domain\Catalogue;
 use App\Domain\Commerce;
 use App\Domain\FormKey;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -20,10 +21,36 @@ final class SiteController
             'vehicleMakes' => DB::table('vehicle_makes')->orderBy('name')->get(['id', 'name', 'slug']),
             'featured' => $catalogue->listings(['sort' => 'newest'])->limit(4)->get(),
             'structured' => [
-                '@context' => 'https://schema.org', '@type' => 'AutoRepair', 'name' => 'Autocare Automobile Workshop',
-                'alternateName' => 'Auto Care', 'slogan' => 'Complete Auto Solution', 'url' => route('home'),
-                'telephone' => '+88'.config('autocare.phone'),
-                'address' => ['@type' => 'PostalAddress', 'streetAddress' => config('autocare.address'), 'addressLocality' => 'Dhaka', 'addressCountry' => 'BD'],
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    [
+                        '@type' => 'AutoRepair',
+                        '@id' => route('home').'#business',
+                        'name' => 'Autocare Automobile Workshop',
+                        'alternateName' => 'Auto Care',
+                        'slogan' => 'Complete Auto Solution',
+                        'url' => route('home'),
+                        'image' => asset('images/storefront/hero.webp'),
+                        'telephone' => '+88'.config('autocare.phone'),
+                        'priceRange' => 'BDT',
+                        'hasMap' => config('autocare.map_url'),
+                        'geo' => ['@type' => 'GeoCoordinates', 'latitude' => config('autocare.map_lat'), 'longitude' => config('autocare.map_lng')],
+                        'areaServed' => ['@type' => 'City', 'name' => 'Dhaka'],
+                        'address' => ['@type' => 'PostalAddress', 'streetAddress' => config('autocare.address'), 'addressLocality' => 'Dhaka', 'addressCountry' => 'BD'],
+                    ],
+                    [
+                        '@type' => 'WebSite',
+                        '@id' => route('home').'#website',
+                        'url' => route('home'),
+                        'name' => 'Auto Care',
+                        'publisher' => ['@id' => route('home').'#business'],
+                        'potentialAction' => [
+                            '@type' => 'SearchAction',
+                            'target' => route('search').'?q={search_term_string}',
+                            'query-input' => 'required name=search_term_string',
+                        ],
+                    ],
+                ],
             ],
         ]);
     }
@@ -94,16 +121,19 @@ final class SiteController
     public function sitemap(Catalogue $catalogue)
     {
         $urls = collect(['home', 'shop', 'cars', 'brands', 'categories', 'workshop', 'services', 'projects', 'contact', 'about'])
-            ->map(fn ($name) => route($name));
+            ->map(fn ($name) => ['loc' => route($name), 'lastmod' => null]);
         foreach (['categories' => 'category', 'brands' => 'brand', 'vehicle_makes' => 'car.make', 'workshop_services' => 'service'] as $table => $name) {
             DB::table($table)->when($table === 'workshop_services', fn ($query) => $query->where('active', true))
-                ->orderBy('id')->limit(10000)->pluck('slug')->each(fn ($slug) => $urls->push(route($name, $slug)));
+                ->orderBy('id')->limit(10000)->get(['slug', 'updated_at'])
+                ->each(fn ($row) => $urls->push(['loc' => route($name, $row->slug), 'lastmod' => $row->updated_at ? Carbon::parse($row->updated_at)->toAtomString() : null]));
         }
-        $catalogue->published()->orderBy('p.id')->limit(max(1, 50000 - $urls->count()))->pluck('p.slug')
-            ->each(fn ($slug) => $urls->push(route('product', $slug)));
+        $catalogue->published()->orderBy('p.id')->limit(max(1, 50000 - $urls->count()))->get(['p.slug', 'p.updated_at'])
+            ->each(fn ($row) => $urls->push(['loc' => route('product', $row->slug), 'lastmod' => $row->updated_at ? Carbon::parse($row->updated_at)->toAtomString() : null]));
 
-        return response()->view('pages.sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml')
+        $response = response()->view('pages.sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml')
             ->header('X-Robots-Tag', config('autocare.indexable') ? 'follow' : 'noindex');
+
+        return config('autocare.indexable') ? $response->header('Cache-Control', 'public, max-age=300') : $response;
     }
 
     public function feed(Catalogue $catalogue)
