@@ -185,20 +185,29 @@ final class Catalogue
         $brandCounts = $this->query(collect($filters)->except('brand')->all())->whereNotNull('p.brand_id')
             ->selectRaw('p.brand_id, COUNT(*) AS total')->groupBy('p.brand_id')->pluck('total', 'p.brand_id');
         $categoryProducts = $this->query(collect($filters)->except('category')->all())->select('p.id');
-        $categoryCounts = DB::table('product_categories as pivot')->joinSub($categoryProducts, 'matches', 'matches.id', '=', 'pivot.product_id')
-            ->selectRaw('pivot.category_id, COUNT(DISTINCT pivot.product_id) AS total')->groupBy('pivot.category_id')->pluck('total', 'pivot.category_id');
         $brands->each(fn ($brand) => $brand->count = (int) ($brandCounts[$brand->id] ?? 0));
-        $categories->each(function ($category) use ($categories, $categoryProducts, $categoryCounts) {
-            if (! $categories->contains('parent_id', $category->id)) {
-                $category->count = (int) ($categoryCounts[$category->id] ?? 0);
 
-                return;
+        $parentMap = $categories->pluck('parent_id', 'id')->all();
+        $hasParents = $categories->contains(fn ($category) => $category->parent_id !== null);
+        if (! $hasParents) {
+            $categoryCounts = DB::table('product_categories as pivot')->joinSub($categoryProducts, 'matches', 'matches.id', '=', 'pivot.product_id')
+                ->selectRaw('pivot.category_id, COUNT(DISTINCT pivot.product_id) AS total')->groupBy('pivot.category_id')->pluck('total', 'pivot.category_id');
+            $categories->each(fn ($category) => $category->count = (int) ($categoryCounts[$category->id] ?? 0));
+        } else {
+            $pairs = DB::table('product_categories as pivot')->joinSub($categoryProducts, 'matches', 'matches.id', '=', 'pivot.product_id')
+                ->get(['pivot.product_id', 'pivot.category_id']);
+            $members = [];
+            foreach ($pairs as $pair) {
+                $current = (int) $pair->category_id;
+                $seen = [];
+                while ($current && ! isset($seen[$current])) {
+                    $seen[$current] = true;
+                    $members[$current][(int) $pair->product_id] = true;
+                    $current = (int) ($parentMap[$current] ?? 0);
+                }
             }
-            $category->count = DB::table('product_categories as facet_pc')
-                ->joinSub($categoryProducts, 'matches', 'matches.id', '=', 'facet_pc.product_id')
-                ->whereIn('facet_pc.category_id', $this->categoryIds([$category->slug], $categories))
-                ->distinct()->count('facet_pc.product_id');
-        });
+            $categories->each(fn ($category) => $category->count = isset($members[$category->id]) ? count($members[$category->id]) : 0);
+        }
 
         return ['brands' => $brands, 'categories' => $categories];
     }
