@@ -418,6 +418,9 @@ main { min-height: 420px; }
 .faq summary { cursor: pointer; font-weight: 800; }
 .address-line { display: flex; gap: 8px; align-items: center; margin: 10px 0; color: var(--muted); line-height: 1.5; }
 .address-line svg { color: var(--red); }
+.map-panel { padding: 14px; }
+.map-embed { overflow: hidden; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); }
+.map-embed iframe { display: block; width: 100%; height: 240px; border: 0; }
 .comparison { position: relative; overflow: hidden; border-radius: 4px; aspect-ratio: 1.6; background: var(--paper); }
 .comparison img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
 .comparison-control { margin-top: 7px; width: 100%; accent-color: var(--red); }
