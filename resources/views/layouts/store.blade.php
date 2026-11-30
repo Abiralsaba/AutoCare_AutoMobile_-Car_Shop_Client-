@@ -7,15 +7,26 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php $pageTitle = ($title ?? 'Automotive Parts & Workshop in Dhaka').' | Auto Care'; @endphp
     @php $summary = $description ?? 'Auto Care brings automotive parts, vehicle repair, customization, detailing and car wash together in Baridhara, Dhaka.'; @endphp
+    @php $socialImage = $ogImage ?? asset($workshopTheme ? 'images/workshop-hero.webp' : 'images/storefront/hero.webp'); @endphp
+    @php $socialImageAlt = $ogImageAlt ?? ($title ?? 'Auto Care automotive parts and workshop in Dhaka'); @endphp
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $summary }}">
     <link rel="canonical" href="{{ url()->current() }}">
+    @if(!empty($paginator) && method_exists($paginator, 'previousPageUrl') && $paginator->previousPageUrl())<link rel="prev" href="{{ $paginator->previousPageUrl() }}">@endif
+    @if(!empty($paginator) && method_exists($paginator, 'nextPageUrl') && $paginator->nextPageUrl())<link rel="next" href="{{ $paginator->nextPageUrl() }}">@endif
     <meta name="robots" content="{{ config('autocare.indexable') && empty($noindex) ? 'index,follow' : 'noindex,follow' }}">
+    <meta property="og:site_name" content="Auto Care">
+    <meta property="og:locale" content="en_BD">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $summary }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset($workshopTheme ? 'images/workshop-hero.webp' : 'images/storefront/hero.webp') }}">
+    <meta property="og:image" content="{{ $socialImage }}">
+    <meta property="og:image:alt" content="{{ $socialImageAlt }}">
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $summary }}">
+    <meta name="twitter:image" content="{{ $socialImage }}">
     <meta name="theme-color" content="#131316">
     @if(config('autocare.search_console'))<meta name="google-site-verification" content="{{ config('autocare.search_console') }}">@endif
     @isset($structured)
