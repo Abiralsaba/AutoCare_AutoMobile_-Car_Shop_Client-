@@ -100,21 +100,38 @@
     @endif
 
     <section class="storefront-workshop" aria-labelledby="storefront-workshop-title">
+        <div class="storefront-workshop-marquee" aria-hidden="true">
+            <div class="storefront-marquee-track is-left">
+                <span>AUTOCARE AUTOMOBILE WORKSHOP <i>·</i> AUTOCARE AUTOMOBILE WORKSHOP <i>·</i>&nbsp;</span>
+                <span>AUTOCARE AUTOMOBILE WORKSHOP <i>·</i> AUTOCARE AUTOMOBILE WORKSHOP <i>·</i>&nbsp;</span>
+            </div>
+            <div class="storefront-marquee-track is-right is-crimson">
+                <span>VEHICLE REPAIR <i>·</i> CUSTOMIZATION <i>·</i> DETAILING <i>·</i> CAR WASH <i>·</i> BARIDHARA DHAKA <i>·</i>&nbsp;</span>
+                <span>VEHICLE REPAIR <i>·</i> CUSTOMIZATION <i>·</i> DETAILING <i>·</i> CAR WASH <i>·</i> BARIDHARA DHAKA <i>·</i>&nbsp;</span>
+            </div>
+        </div>
         <div class="container storefront-workshop-inner">
             <figure class="storefront-workshop-photo">
+                <span class="storefront-workshop-badge" aria-hidden="true"><x-store-icon name="pin" :size="13"/> Baridhara, Dhaka</span>
                 <img src="{{ asset('images/storefront/workshop.webp') }}" alt="Mechanic working under the hood of a car" width="900" height="660" loading="lazy" decoding="async">
                 <figcaption>Workshop photography · illustrative</figcaption>
             </figure>
             <div class="storefront-workshop-copy">
                 <p class="storefront-kicker">Auto Care Workshop</p>
-                <h2 id="storefront-workshop-title">Workshop care, planned around your car.</h2>
-                <p>Tell us what the vehicle needs and choose a preferred date. The team will follow up to discuss the work and availability.</p>
+                <h2 id="storefront-workshop-title">Workshop care,<br><span>planned around your car.</span></h2>
+                <p>Tell us what your vehicle needs and choose a preferred date. Our Baridhara team will follow up to confirm bay availability and discuss the work.</p>
                 <ul class="storefront-service-list">
                     @foreach($services as $service)
-                        <li><a href="{{ route('service', $service->slug) }}">{{ $service->name }} <x-store-icon name="up-right" :size="14"/></a></li>
+                        <li>
+                            <a href="{{ route('service', $service->slug) }}">
+                                <span class="storefront-service-icon" aria-hidden="true"><x-store-icon :name="$service->icon" :size="18"/></span>
+                                <strong>{{ $service->name }}</strong>
+                                <x-store-icon name="up-right" :size="15" class="storefront-service-arrow"/>
+                            </a>
+                        </li>
                     @endforeach
                 </ul>
-                <div class="button-row">
+                <div class="button-row storefront-workshop-actions">
                     <a class="btn btn-primary" href="{{ route('workshop') }}">Explore the Workshop <x-store-icon name="arrow" :size="17"/></a>
                     <a class="btn btn-outline-light" href="{{ route('quote') }}">Request a Quote</a>
                 </div>
@@ -123,19 +140,40 @@
     </section>
 
     <section class="container storefront-section storefront-contact" aria-label="Parts enquiries and visiting Auto Care">
-        <div>
-            <span class="storefront-contact-icon"><x-store-icon name="search" :size="25"/></span>
+        <div class="storefront-contact-card">
+            <span class="storefront-contact-icon" aria-hidden="true"><x-store-icon name="search" :size="24"/></span>
             <p class="storefront-label">Parts support</p>
             <h2>Looking for a specific part?</h2>
-            <p>Send the part number or your vehicle details to the Auto Care team.</p>
-            <a class="text-link" href="{{ route('contact') }}">Make a Parts Enquiry <x-store-icon name="arrow" :size="17"/></a>
+            <p>Send the part number, chassis code, or your vehicle details to the Auto Care team for fast fitment confirmation.</p>
+            <div class="storefront-contact-phones">
+                <a href="tel:{{ config('autocare.phone') }}"><x-store-icon name="phone" :size="14"/> {{ config('autocare.phone') }}</a>
+                <a href="tel:{{ config('autocare.secondary_phone') }}"><x-store-icon name="phone" :size="14"/> {{ config('autocare.secondary_phone') }}</a>
+            </div>
+            <div class="button-row storefront-contact-actions">
+                <a class="btn btn-dark" href="{{ route('contact') }}">Make a Parts Enquiry <x-store-icon name="arrow" :size="16"/></a>
+            </div>
         </div>
-        <div>
-            <span class="storefront-contact-icon"><x-store-icon name="pin" :size="25"/></span>
-            <p class="storefront-label">Visit Auto Care</p>
-            <h2>Find us in Baridhara.</h2>
-            <p>{{ config('autocare.address') }}</p>
-            <a class="text-link" href="{{ route('contact') }}">Contact &amp; Directions <x-store-icon name="up-right" :size="17"/></a>
+        <div class="storefront-contact-card storefront-location-card">
+            <div class="storefront-location-head">
+                <span class="storefront-contact-icon" aria-hidden="true"><x-store-icon name="pin" :size="24"/></span>
+                <div>
+                    <p class="storefront-label">Visit Auto Care</p>
+                    <h2>Find us in Baridhara.</h2>
+                </div>
+            </div>
+            <p class="storefront-location-address">{{ config('autocare.address') }} · <span>{{ config('autocare.plus_code') }}</span></p>
+            <div class="storefront-map-frame">
+                <iframe
+                    src="{{ config('autocare.map_embed_url') }}"
+                    title="Autocare Automobile Workshop on Google Maps"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen></iframe>
+            </div>
+            <div class="button-row storefront-contact-actions">
+                <a class="btn btn-primary" href="{{ config('autocare.map_url') }}" target="_blank" rel="noopener noreferrer">Get Directions <x-store-icon name="up-right" :size="16"/></a>
+                <a class="btn btn-border" href="{{ route('contact') }}">Contact &amp; Hours <x-store-icon name="arrow" :size="16"/></a>
+            </div>
         </div>
     </section>
 </div>
