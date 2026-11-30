@@ -5,7 +5,7 @@
     <div class="product-detail-grid">
         <div class="product-gallery" data-gallery>
             @if($images->isNotEmpty())
-                <button type="button" class="gallery-hero" data-zoom-open aria-label="Enlarge product image"><img data-gallery-main src="{{ Storage::url($images[0]->path) }}" alt="{{ $images[0]->alt ?? $product->name }}" width="520" height="390"></button>
+                <button type="button" class="gallery-hero" data-zoom-open aria-label="Enlarge product image"><img data-gallery-main src="{{ Storage::url($images[0]->path) }}" alt="{{ $images[0]->alt ?? $product->name }}" width="720" height="720" fetchpriority="high"></button>
                 @if($images->count() > 1)<div class="gallery-thumbs">
                     @foreach($images as $image)<button type="button" data-image="{{ Storage::url($image->path) }}" data-alt="{{ $image->alt ?? $product->name }}" aria-label="View product photo {{ $loop->iteration }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"><img src="{{ Storage::url($image->path) }}" alt="" loading="lazy"></button>@endforeach
                 </div>@endif
