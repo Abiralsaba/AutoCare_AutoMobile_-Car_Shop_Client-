@@ -98,6 +98,37 @@ final class StorefrontTest extends TestCase
         $this->get('/sitemap.xml')->assertSee('alpha-pad')->assertDontSee('draft-pad');
     }
 
+    public function test_seo_metadata_structured_data_and_indexing_rules(): void
+    {
+        $this->seed();
+        $this->seed(DemoCatalogSeeder::class);
+        config(['autocare.indexable' => true]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('twitter:card', false)
+            ->assertSee('og:site_name', false)
+            ->assertSee('"SearchAction"', false)
+            ->assertSee('"AutoRepair"', false);
+
+        $this->get('/workshop')->assertOk()
+            ->assertSee('"FAQPage"', false)
+            ->assertSee('rel="preload" as="image"', false);
+
+        $this->get('/workshop/services/detailing')->assertOk()
+            ->assertSee('"@type":"Service"', false);
+
+        $this->get('/products/sample-brake-disc-assembly')->assertOk()
+            ->assertSee('NewCondition', false)
+            ->assertSee('sample-brake-disc-v2.webp', false);
+
+        $this->get('/categories?q=brake')->assertOk()
+            ->assertSee('content="noindex,follow"', false);
+
+        $this->get('/sitemap.xml')->assertOk()
+            ->assertSee('<lastmod>', false)
+            ->assertHeader('Cache-Control', 'max-age=300, public');
+    }
+
     private function part(string $name, string $slug, string $sku, int $brand, int $price, bool $universal = false, bool $published = true): int
     {
         return DB::table('products')->insertGetId([
