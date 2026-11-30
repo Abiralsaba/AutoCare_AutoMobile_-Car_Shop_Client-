@@ -1,4 +1,5 @@
 {!! '<?xml version="1.0" encoding="UTF-8"?>' !!}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-@foreach($urls as $location)<url><loc>{{ $location }}</loc></url>@endforeach
+@foreach($urls as $entry)<url><loc>{{ $entry['loc'] }}</loc>@if(!empty($entry['lastmod']))<lastmod>{{ $entry['lastmod'] }}</lastmod>@endif</url>
+@endforeach
 </urlset>
